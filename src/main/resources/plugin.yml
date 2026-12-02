@@ -1,0 +1,20 @@
+name: AddCommand
+version: '1.0'
+main: pl.addcommand.AddCommandPlugin
+api-version: '1.21'
+
+commands:
+  addcommand:
+    description: Otwiera GUI tworzenia komend
+    usage: /addcommand
+    permission: addcommand.admin
+
+  delcommand:
+    description: Usuwa stworzona komende
+    usage: /delcommand <nazwa>
+    permission: addcommand.admin
+
+permissions:
+  addcommand.admin:
+    description: Tworzenie i usuwanie komend
+    default: op
