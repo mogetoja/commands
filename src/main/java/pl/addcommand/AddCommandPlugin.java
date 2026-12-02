@@ -36,7 +36,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
         String name;
         String action;
         boolean console;
-        boolean everyone; // domyslnie ukryta przed graczami bez permisji
     }
 
     private enum Input { NAME, ACTION }
@@ -69,7 +68,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
             d.name = name;
             d.action = section.getString(name + ".action");
             d.console = section.getBoolean(name + ".console");
-            d.everyone = section.getBoolean(name + ".everyone");
             if (d.action == null) continue;
             saved.put(name, d);
         }
@@ -116,8 +114,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
                 return true;
             }
         };
-        // bez permisji komenda nie pokazuje sie pod Tabem i nie dziala
-        if (!d.everyone) cmd.setPermission("addcommand.use." + d.name);
         Bukkit.getCommandMap().register("addcommand", cmd);
         registered.put(d.name, cmd);
         Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
@@ -171,11 +167,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
         Draft d = drafts.computeIfAbsent(player.getUniqueId(), id -> new Draft());
         Menu menu = new Menu(false);
         menu.inventory = Bukkit.createInventory(menu, 27, Component.text("Nowa komenda"));
-        menu.inventory.setItem(4, item(d.everyone ? Material.LIME_DYE : Material.BARRIER,
-                d.everyone ? "Widzi: WSZYSCY" : "Widzi: TYLKO Z PERMISJA",
-                d.everyone ? "Kazdy gracz widzi ja pod Tabem"
-                        : "addcommand.use." + (d.name == null ? "<nazwa>" : d.name) + " (OP ma domyslnie)",
-                "Kliknij, aby zmienic"));
         menu.inventory.setItem(10, item(Material.NAME_TAG, "Nazwa komendy",
                 d.name == null ? "nie ustawiono" : "/" + d.name));
         menu.inventory.setItem(12, item(Material.COMMAND_BLOCK, "Co ma robic",
@@ -195,8 +186,7 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
         for (Draft d : saved.values()) {
             if (menu.names.size() >= 53) break;
             menu.inventory.setItem(menu.names.size(), item(Material.PAPER, "/" + d.name,
-                    "/" + d.action, d.console ? "konsola" : "gracz",
-                    d.everyone ? "widza wszyscy" : "tylko z permisja", "Shift + klik = usun"));
+                    "/" + d.action, d.console ? "konsola" : "gracz", "Shift + klik = usun"));
             menu.names.add(d.name);
         }
         menu.inventory.setItem(53, item(Material.ARROW, "Wroc"));
@@ -232,7 +222,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
             }
             Draft d = drafts.computeIfAbsent(p.getUniqueId(), id -> new Draft());
             switch (slot) {
-                case 4 -> { d.everyone = !d.everyone; openEditor(p); }
                 case 10 -> ask(p, Input.NAME, "Wpisz na czacie nazwe komendy, np. dzien");
                 case 12 -> ask(p, Input.ACTION, "Wpisz komende do wykonania, np. time set day");
                 case 14 -> { d.console = !d.console; openEditor(p); }
@@ -300,7 +289,6 @@ public class AddCommandPlugin extends JavaPlugin implements Listener {
         saved.put(d.name, d);
         getConfig().set("commands." + d.name + ".action", d.action);
         getConfig().set("commands." + d.name + ".console", d.console);
-        getConfig().set("commands." + d.name + ".everyone", d.everyone);
         saveConfig();
         drafts.remove(p.getUniqueId());
         p.closeInventory();
